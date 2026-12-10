@@ -1,0 +1,53 @@
+tratamiento,tarifa_codigo
+Consulta diagnóstica,1.1
+Radiografía,2.1
+Radiografía panorámica,2.3
+Estudio de ortodoncia,2.5
+Fotografías clínicas,1.4
+Limpieza con flúor,7.1
+Limpieza con raspado,7.3
+Sellante de fosas y fisuras,7.4
+Raspado y alisado radicular,9.2
+Cirugía periodontal,9.3
+Resina simple,3.3
+Resina compleja,3.4
+Resina cervical,3.6
+Reconstrucción por fractura,3.11
+Provisional,5.1.3.1
+Endodoncia en diente anterior,4.1
+Endodoncia en premolar,4.2
+Endodoncia en molar,4.3
+Retratamiento de endodoncia,4.1
+Pulpotomía,4.4
+Poste y muñón,5.1.2.1
+Corona de porcelana o zirconio,5.1.1.5
+Corona de metal y porcelana,5.1.1.4
+Corona metálica,5.1.1.2
+Prótesis parcial removible,5.2.1.1
+Prótesis total (dentadura completa),5.2.2.1
+Implante dental,6.1
+Corona sobre implante,6.11
+Sobredentadura sobre implantes,6.5
+Extracción simple,12.1
+Extracción compleja,12.2
+Extracción de muela del juicio,12.16
+Exposición de diente retenido,12.15
+Ortodoncia con brackets metálicos,10.10+24x10.1
+Ortodoncia con brackets estéticos,10.11+24x10.2
+Alineadores transparentes (hasta 12),10.12
+Alineadores transparentes (hasta 25),10.13
+Control mensual de ortodoncia,10.1
+Retenedor fijo,10.6
+Retenedor removible,10.7
+Remoción de aparatos de ortodoncia,10.5
+Blanqueamiento en consultorio,11.2
+Blanqueamiento en casa,11.1
+Carilla de resina directa,3.7
+Carilla de resina indirecta,3.8
+Carilla de porcelana,5.1.1.8
+Diseño de sonrisa,
+Toxina botulínica,
+Ácido hialurónico (relleno),
+Corona de acero para diente de leche,8.2
+Mantenedor de espacio,8.4
+Placa de descanso (miorrelajante),13.1

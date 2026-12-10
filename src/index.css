@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+/* Tema neutro: fondo grafito liso, paneles grafito sólidos con texto blanco y la hoja de trabajo clara. Un único acento verde azulado; el ámbar solo para puntos de estado.
+   El color de la clínica va solo en el documento del paciente. */
+@theme {
+  --color-suelo: #1F2933;
+  --color-fondo: #F4F5F7;
+  --color-superficie: #FFFFFF;
+  --color-texto: #14151A;
+  --color-secundario: #44454D;
+  --color-terciario: #63646C;
+  --color-linea: rgba(20, 21, 26, 0.09);
+  --color-campo: #86868B;
+  --color-accion: #0F766E;
+  --color-accion-oscuro: #0B5A54;
+  --color-accion-tinte: #DDF2EF;
+  --color-naranja: #D97706;
+  --color-alerta: #B42318;
+  --color-alerta-fondo: #FEE9E7;
+  --color-aviso: #6B4200;
+  --color-aviso-fondo: #FFF0D2;
+  --color-exito: #0B5527;
+  --color-exito-fondo: #DAF3E1;
+  --color-info: #0B5A54;
+  --color-info-fondo: #DDF2EF;
+  --color-neutro: #3A3A3C;
+  --color-neutro-fondo: #ECECEF;
+  /* Con "reducir transparencia" los tres grosores de vidrio pasan a este azul sólido. */
+  --color-vidrio-solido: #2A3540;
+  --shadow-tarjeta: 0 1px 2px rgba(20, 21, 26, 0.06), 0 14px 40px rgba(20, 21, 26, 0.08);
+  --radius-tarjeta: 10px;
+  --radius-panel: 14px;
+  --radius-menu: 14px;
+  /* Tres columnas del diagnóstico (240 + contenido + 320): el contenido de la hoja mide 1248 px desde que la página llega a su ancho máximo
+     (1312 de contenido + 2 x 64 de margen = 1440 px = 90rem), igual que antes con 1416 px y la barra lateral de 72 px. */
+  --breakpoint-ancho: 90rem;
+  /* Desde este ancho caben las seis secciones con su nombre en la barra de arriba; más angosto, botón de menú con el cajón lateral (medido en el navegador). */
+  --breakpoint-barra: 70rem;
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Ya no hay encabezado flotante que ocupe el alto de arriba: los paneles pegajosos de otras pantallas usan esta variable y quedan a 16 px del borde. */
+:root { --alto-encabezado: 0px; }
+
+/* "html body": más específico que el fondo y el tipo de letra base; la regla de impresión de abajo también lo necesita para ganarle. */
+html body {
+  background: var(--color-suelo);
+  color: var(--color-texto);
+  font: 15px/1.5 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+/* Foto de fondo completo en una capa fija (también en iOS, que ignora background-attachment: fixed) y, encima, el velo en degradado que da lectura al texto blanco. */
+/* La foto y el velo van en -2: el fondo de la hoja (-1, sin capa propia) tiene que quedar encima de los dos y debajo del contenido. */
+body::before, body::after { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; }
+body::before { background: #1F2933; }
+body::after { background: none; }
+/* Bajo 1024 px el contenido ocupa todo el ancho, no solo la izquierda: el velo es parejo y el diente se corre. */
+@media (max-width: 63.999rem) {
+    body::after { background: none; }
+}
+/* La página del paciente (y la de alta) es la cara de la clínica: fondo neutro y sólido, sin la foto de la app. */
+html body.publica { background: #F5F5F7; }
+body.publica::before, body.publica::after { display: none; }
+h1 { letter-spacing: -0.028em; }
+h2 { letter-spacing: -0.016em; }
+button { cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--color-accion); outline-offset: 2px; }
+
+@layer components {
+/* Vidrio grafito de lo que flota, en tres grosores (fino, medio, grueso: más grande y con más contenido = más tinte, más desenfoque y sombra más honda).
+   Texto blanco: los tokens de texto se redefinen aquí (como en .sobre-foto) para que lo que hereda --color-texto / --color-secundario se lea sin tocarlo.
+   Nunca vidrio sobre vidrio. Los menús, avisos y la barra de abajo usan el grueso porque pasan sobre la hoja clara y el tinte fino no alcanza para el texto blanco. */
+.vidrio, .vidrio-panel, .vidrio-menu {
+  color: #fff; --color-texto: #fff; --color-secundario: rgba(255, 255, 255, 0.88); --color-terciario: rgba(255, 255, 255, 0.78); --color-linea: rgba(255, 255, 255, 0.22);
+  background: rgba(42, 53, 64, 0.92); border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+.vidrio-panel {
+  background: rgba(42, 53, 64, 0.96); border-color: rgba(255, 255, 255, 0.18);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 14px 40px rgba(0, 0, 0, 0.26);
+}
+.vidrio-menu {
+  background: rgba(31, 41, 51, 0.98); border-color: rgba(255, 255, 255, 0.16);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 30px 80px rgba(0, 0, 0, 0.40);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .vidrio, .vidrio-panel, .vidrio-menu { background: var(--color-vidrio-solido); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .vidrio, .vidrio-panel, .vidrio-menu { background: var(--color-vidrio-solido); border-color: #fff; }
+}
+/* Los campos siguen blancos con letra oscura también sobre vidrio. */
+:is(.vidrio, .vidrio-panel, .vidrio-menu) :is(input, select, textarea) { color: #14151A; }
+/* El anillo de foco grafito no se vería sobre el vidrio grafito: ahí es blanco (los campos blancos conservan el suyo). */
+:is(.vidrio, .vidrio-panel, .vidrio-menu) :focus-visible { outline-color: #fff; }
+:is(.vidrio, .vidrio-panel, .vidrio-menu) :is(input, select, textarea):focus-visible { outline-color: var(--color-accion); }
+/* Un bloque blanco dentro del vidrio (por ejemplo la pregunta de descartar en una ventana) vuelve a la tinta oscura; `tinta-oscura` lo pide en otros casos. */
+:is(.vidrio, .vidrio-panel, .vidrio-menu) .tarjeta, .tinta-oscura { color: #14151A; --color-texto: #14151A; --color-secundario: #44454D; --color-terciario: #63646C; --color-linea: rgba(20, 21, 26, 0.09); }
+
+/* La hoja de trabajo: sólida, blanco cálido, radio 28, sin desenfoque ni sombra. El fondo va en la hoja misma (ya no hay vidrio que aislar en un ::before).
+   Sin `isolation` ni z-index: no crea capa propia, así las ventanas `fixed z-30` de adentro quedan por encima del renglón de arriba.
+   Orden de capas: contenido < barra de abajo (z-10) < menú de la clínica (z-20) < cajón de secciones (z-25) < ventanas (z-30) < avisos (z-30, después en el DOM). */
+.hoja { position: relative; border-radius: 14px; padding: clamp(1rem, 2vw, 2rem); background: var(--color-fondo); }
+/* Lo que va DENTRO de la hoja ya es sólido: ahí el "vidrio" (pestañas, ventanas) es blanco con letra oscura y sin sombra; las ventanas flotantes conservan la suya para separarse de la hoja. */
+.hoja .vidrio, .hoja .vidrio-panel, .hoja .vidrio-menu {
+  background: #fff; border-color: var(--color-linea); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none;
+  color: #14151A; --color-texto: #14151A; --color-secundario: #44454D; --color-terciario: #63646C; --color-linea: rgba(20, 21, 26, 0.09);
+}
+.hoja :is(.vidrio, .vidrio-panel, .vidrio-menu) :focus-visible { outline-color: var(--color-accion); }
+.hoja .vidrio-menu { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.40); }
+@media print { .hoja { padding: 0; border-radius: 0; background: none; } }
+}
+/* Fuera de la capa a propósito: tienen que ganarle a utilidades como outline-none y bg-accion. Preferencias va sobre vidrio grafito: el foco del interruptor (una sombra grafito), el de la pestaña blanca (anillo hacia adentro) y el de "Subir logo" no se veían.
+   Ahí el foco es un anillo blanco por fuera y el interruptor encendido es blanco con la bolita grafito. Dentro de la hoja el vidrio es blanco y queda como antes. */
+:is(.vidrio, .vidrio-panel, .vidrio-menu):not(.hoja *) :is([role="switch"], button[aria-current]):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+:is(.vidrio, .vidrio-panel, .vidrio-menu):not(.hoja *) label:focus-within { outline-color: #fff; }
+:is(.vidrio, .vidrio-panel, .vidrio-menu):not(.hoja *) [role="switch"][aria-checked="true"] > span[aria-hidden] { background: #fff; }
+:is(.vidrio, .vidrio-panel, .vidrio-menu):not(.hoja *) [role="switch"][aria-checked="true"] > span[aria-hidden] > span { background: var(--color-accion); }
+
+/* Barra de arriba (barra.tsx + encabezado.tsx): tres cápsulas de vidrio fino que se desplazan con la página: «Crear plan» a la izquierda, las secciones al centro
+   (ícono y nombre siempre a la vista) y el menú de la clínica a la derecha. Más angosto que --breakpoint-barra la misma <nav> es un cajón lateral
+   que abre el botón de menú (con nombres y botón de cerrar). */
+.barra { position: fixed; inset: 0 auto 0 0; z-index: 25; width: 16rem; padding: 1rem 0.75rem; display: flex; flex-direction: column; gap: 0.125rem; overflow-y: auto;
+  background: #1F2933; -webkit-backdrop-filter: none; backdrop-filter: none; border-right: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 24px 0 60px rgba(0, 0, 0, 0.3); transform: translateX(-100%); visibility: hidden;
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0s 0.32s; }
+.barra[data-abierta] { transform: none; visibility: visible; transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0s; }
+.barra .item, .barra .crear, .barra .cerrar { display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0 0.75rem; border-radius: 12px; white-space: nowrap; color: rgba(255, 255, 255, 0.92); font-weight: 500;
+  transition: transform 0.1s ease-out, background-color 0.15s, color 0.15s; }
+.barra .item, .barra .cerrar { height: 2.75rem; }
+.barra .crear { height: 3rem; margin-bottom: 1rem; border: 1px solid rgba(255, 255, 255, 0.3); font-weight: 600; }
+.barra .item:hover, .barra .crear:hover, .barra .cerrar:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+/* Dónde se está: pastilla blanca sólida con texto tinta. */
+.barra .item.activo, .barra .crear.activo { background: #fff; color: var(--color-texto); font-weight: 600; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); }
+.barra .item:active, .barra .crear:active { transform: scale(0.97); }
+/* Anillo afuera de la pastilla: adentro, sobre la pastilla blanca, un anillo blanco no se vería. */
+.barra :focus-visible, .abrir-barra:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.barra svg { flex: none; width: 1.25rem; height: 1.25rem; }
+.barra .cerrar { margin-top: auto; }
+.barra-izq, .barra-centro { display: contents; }
+.abrir-barra { display: inline-flex; }
+@media (width >= theme(--breakpoint-barra)) {
+  .abrir-barra, .barra .cerrar { display: none; }
+  /* La <nav> no pinta nada: sus hijos se reparten el renglón de arriba junto con el menú de la clínica (flex-1 a cada lado centra las secciones). */
+  .barra { display: contents; visibility: visible; }
+  .barra-izq { display: flex; flex: 1 1 0; min-width: 0; }
+  .barra-centro, .barra .crear {
+    background: rgba(42, 53, 64, 0.92); border: 1px solid rgba(255, 255, 255, 0.22); -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 4px 16px rgba(0, 0, 0, 0.16);
+  }
+  .barra-centro { display: flex; gap: 2px; padding: 5px; border-radius: 12px; }
+  .barra .item { width: auto; padding: 0 1rem 0 0.75rem; gap: 0.5rem; border-radius: 999px; }
+  .barra .crear { width: auto; height: 3.5rem; margin: 0; padding: 0 1.375rem 0 1rem; gap: 0.5rem; border-radius: 999px; }
+}
+/* .barra no está en una capa: le gana a print:hidden de Tailwind, así que la impresión (consentimiento) la oculta aquí. */
+@media print { .barra { display: none; } }
+@media (prefers-reduced-transparency: reduce) {
+  .barra { background: var(--color-vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .barra-centro, .barra .crear { background: var(--color-vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) { .barra-centro, .barra .crear { background: var(--color-vidrio-solido); border-color: #fff; } }
+
+/* Texto blanco directo sobre la foto (tablero e ingreso). Los tokens de texto se redefinen aquí para que lo que hereda --color-texto / --color-secundario
+   (ListaPorAprobar, los avisos de las listas) se lea sin tocarlo; las tarjetas pasan a vidrio; los campos siguen blancos con letra oscura. */
+.sobre-foto { color: #fff; --color-texto: #fff; --color-secundario: rgba(255, 255, 255, 0.82); --color-linea: rgba(255, 255, 255, 0.2); }
+.sobre-foto :focus-visible { outline-color: #fff; }
+.sobre-foto input:focus-visible { outline-color: var(--color-accion); }
+.sobre-foto input, .sobre-foto select, .sobre-foto textarea { color: #14151A; }
+@layer components {
+/* Vidrio medio sobre la foto (tablero e ingreso): el cartel de pendientes, los accesos y las tarjetas hasta que el Tablero se rehaga. */
+.cristal {
+  background: rgba(42, 53, 64, 0.96); border: 1px solid rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 14px 40px rgba(0, 0, 0, 0.26);
+}
+}
+.sobre-foto .tarjeta {
+  background: rgba(42, 53, 64, 0.96); border: 1px solid rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 14px 40px rgba(0, 0, 0, 0.26);
+}
+@media (prefers-reduced-transparency: reduce) { .cristal, .sobre-foto .tarjeta { background: var(--color-vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-contrast: more) { .cristal, .sobre-foto .tarjeta { background: var(--color-vidrio-solido); border-color: #fff; } }
+/* Sobre la foto y sobre vidrio: botón de vidrio fino, botón secundario translúcido y botón principal en cápsula blanca con texto grafito (nunca naranja).
+   Van fuera de capas para ganarle a las utilidades de ui.tsx; dentro de la hoja el "vidrio" es blanco, así que ahí vuelven a los colores de la hoja. */
+.sobre-foto .boton-vidrio { background: rgba(42, 53, 64, 0.92); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30); }
+.sobre-foto .boton-vidrio:hover { background: rgba(255, 255, 255, 0.16); }
+.sobre-foto .boton-principal, .vidrio .boton-principal, .vidrio-panel .boton-principal, .vidrio-menu .boton-principal { background: #fff; color: var(--color-accion); box-shadow: none; }
+.sobre-foto .boton-principal:hover, .sobre-foto .boton-principal:active, .vidrio .boton-principal:hover, .vidrio-panel .boton-principal:hover, .vidrio-menu .boton-principal:hover,
+.vidrio .boton-principal:active, .vidrio-panel .boton-principal:active, .vidrio-menu .boton-principal:active { background: var(--color-accion-tinte); }
+.sobre-foto .boton-secundario, .vidrio .boton-secundario, .vidrio-panel .boton-secundario, .vidrio-menu .boton-secundario { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+.sobre-foto .boton-secundario:hover, .vidrio .boton-secundario:hover, .vidrio-panel .boton-secundario:hover, .vidrio-menu .boton-secundario:hover { background: rgba(255, 255, 255, 0.2); }
+/* Donde el vidrio es blanco (dentro de la hoja) o hay un bloque blanco dentro del vidrio (.tarjeta, .tinta-oscura), los botones vuelven a los colores de la hoja. */
+.hoja :is(.vidrio, .vidrio-panel, .vidrio-menu) .boton-principal, :is(.vidrio, .vidrio-panel, .vidrio-menu) :is(.tarjeta, .tinta-oscura) .boton-principal, .tinta-oscura .boton-principal { background: var(--color-accion); color: #fff; }
+.hoja :is(.vidrio, .vidrio-panel, .vidrio-menu) .boton-principal:hover, :is(.vidrio, .vidrio-panel, .vidrio-menu) :is(.tarjeta, .tinta-oscura) .boton-principal:hover, .tinta-oscura .boton-principal:hover, .hoja :is(.vidrio, .vidrio-panel, .vidrio-menu) .boton-principal:active, :is(.vidrio, .vidrio-panel, .vidrio-menu) :is(.tarjeta, .tinta-oscura) .boton-principal:active, .tinta-oscura .boton-principal:active { background: var(--color-accion-oscuro); }
+.hoja :is(.vidrio, .vidrio-panel, .vidrio-menu) .boton-secundario, :is(.vidrio, .vidrio-panel, .vidrio-menu) :is(.tarjeta, .tinta-oscura) .boton-secundario, .tinta-oscura .boton-secundario { background: #fff; color: var(--color-texto); border-color: var(--color-linea); }
+.hoja :is(.vidrio, .vidrio-panel, .vidrio-menu) .boton-secundario:hover, :is(.vidrio, .vidrio-panel, .vidrio-menu) :is(.tarjeta, .tinta-oscura) .boton-secundario:hover, .tinta-oscura .boton-secundario:hover { background: rgba(20, 21, 26, 0.04); }
+@media (prefers-reduced-transparency: reduce) { .sobre-foto .boton-vidrio { background: var(--color-vidrio-solido); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* Punto de estado: naranja = pide atención, claro = tranquilo. */
+.punto { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-naranja); flex: none; }
+.punto.calma { background: rgba(255, 255, 255, 0.55); }
+
+@keyframes fundido { from { opacity: 0 } to { opacity: 1 } }
+.fundido { animation: fundido 0.2s ease; }
+/* El menú y los avisos llegan como material: blur y escala juntos (la opacidad sola se ve como un fundido plano). */
+@keyframes materializar { from { opacity: 0; transform: scale(0.96) translateY(-4px); filter: blur(6px) } to { opacity: 1; transform: none; filter: none } }
+.materializar { animation: materializar 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: top right; }
+@media (prefers-reduced-motion: reduce) {
+  .fundido, .materializar { animation: none; }
+  * { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Impresión (consentimiento): sin menú ni fondo gris, con márgenes de hoja. */
+@page { margin: 18mm; }
+/* "html body" para ganarle en especificidad al fondo de pantalla de más arriba. */
+@media print { html body { background: #fff; font-size: 12pt; } body::before, body::after { display: none; } }
+
+/* Los <select> de la app: campo blanco con borde propio y letra media (antes también contrarrestaba la hoja de la librería del odontograma). */
+html select { background-color: var(--color-superficie); border-color: var(--color-campo); font-weight: 500; }
+/* Sin esta regla un select deshabilitado (plan enviado) se veía activo: la de arriba no está en una capa y le gana a las clases de Tailwind (disabled:...). Igual que `campo` en ui.tsx. */
+html select:disabled { background-color: rgb(0 0 0 / 0.03); border-color: var(--color-linea); color: var(--color-secundario); }
+
+/* Tablero (Bloque 2): bajo 900 px la foto se apaga y queda el azul liso (el diente no cabe y el texto se lee mejor). Punto "en calma" sobre la hoja clara. */
+@media (max-width: 56.25rem) {
+  body::before { background-image: none; }
+  body::after { background: none; }
+}
+.hoja .punto.calma { background: rgba(20, 21, 26, 0.28); }
+
+/* Plan (Bloque 3): acción de texto grafito con ícono (descuento, línea libre, nueva etapa...). Sobre vidrio grafito pasa a blanco. Fuera de capas para ganarle a text-* de las utilidades. */
+.accion-texto { color: var(--color-accion); }
+.accion-texto:hover { background: rgba(15, 118, 110, 0.08); }
+:is(.vidrio, .vidrio-panel, .vidrio-menu):not(.hoja *) .accion-texto:not(:is(.tarjeta, .tinta-oscura) *) { color: #fff; }
+:is(.vidrio, .vidrio-panel, .vidrio-menu):not(.hoja *) .accion-texto:not(:is(.tarjeta, .tinta-oscura) *):hover { background: rgba(255, 255, 255, 0.14); }
+/* La casilla de verificación sobre vidrio grafito: blanca con la marca oscura (la grafito no se veía). */
+:is(.vidrio, .vidrio-panel, .vidrio-menu):not(.hoja *) input[type="checkbox"]:not(:is(.tarjeta, .tinta-oscura) *) { accent-color: #fff; }
+/* Quitar: rojo al pasar el mouse. */
+.quitar:hover:not(:disabled) { background: var(--color-alerta-fondo); color: var(--color-alerta); }
+.accion-texto:disabled { opacity: 0.4; background: transparent; cursor: default; }
+/* Foco sobre vidrio grafito (resumen y barra de abajo del Plan): anillo blanco en todo, también en los campos. El anillo grafito de `:focus-visible` (sin capa) le gana a las reglas de arriba, que sí están en una capa, y sobre el vidrio no se veía. */
+/* Un bloque blanco dentro del vidrio (.tarjeta, .tinta-oscura) conserva el anillo, la casilla y la acción en grafito. */
+:is(.vidrio, .vidrio-panel, .vidrio-menu):not(.hoja *) :focus-visible:not(:is(.tarjeta, .tinta-oscura) *) { outline-color: #fff; }

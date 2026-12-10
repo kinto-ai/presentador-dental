@@ -1,0 +1,137 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { supabase } from '../../lib/supabase'
+import { usePerfil } from '../../sesion'
+import { coincide, destinatario, edadEnAnios, type Paciente } from '../../lib/pacientes'
+import { traerTodas } from '../../lib/paginas'
+import { buscarRepetidos, repetidosVisibles } from '../../lib/repetidos'
+import { avisarError, botonPrincipal, botonSecundario, campo, Chip, tarjeta } from '../../ui'
+
+export function Lista() {
+  const { clinicaId } = usePerfil()
+  const [pacientes, setPacientes] = useState<Paciente[] | null | 'error'>(null)
+  const [busqueda, setBusqueda] = useState('')
+  const [nuevo, setNuevo] = useState<string | null>(null) // null = formulario cerrado
+  const [cedula, setCedula] = useState('')
+  const [repetidos, setRepetidos] = useState<Pick<Paciente, 'id' | 'nombre' | 'cedula'>[]>([]) // los que ya existen con ese nombre o cédula; vacío = sin aviso
+  const [creando, setCreando] = useState(false)
+  const [existentes, setExistentes] = useState<Pick<Paciente, 'id' | 'nombre' | 'cedula'>[]>([]) // se trae una vez al abrir el formulario, para avisar del repetido mientras se escribe
+
+  useEffect(() => {
+    supabase.from('pacientes').select('*').is('borrado_en', null).order('nombre')
+      .then(({ data, error }) => setPacientes(error ? 'error' : (data as Paciente[])))
+  }, [])
+
+  async function abrirFormulario() {
+    setNuevo(nuevo === null ? '' : null); setCedula(''); setRepetidos([])
+    if (nuevo !== null) return
+    const { data } = await traerTodas<Pick<Paciente, 'id' | 'nombre' | 'cedula'>>((d, h) => supabase.from('pacientes').select('id, nombre, cedula').is('borrado_en', null).order('id').range(d, h))
+    if (data) setExistentes(data) // si falla, solo no hay aviso mientras se escribe: al pulsar Crear se vuelve a revisar
+  }
+
+  /** `confirmado`: ya se avisó del repetido y se eligió crearlo igual (puede haber homónimos reales: el aviso no bloquea). */
+  async function crear(e: FormEvent, confirmado = false) {
+    e.preventDefault()
+    const nombre = (nuevo ?? '').trim()
+    if (!nombre) return
+    setCreando(true)
+    if (!confirmado) {
+      // Se pregunta de nuevo a la base (no a la lista en pantalla): otra persona pudo crearlo hace un momento.
+      const { data: existentes, error: errorRepetidos } = await traerTodas<Pick<Paciente, 'id' | 'nombre' | 'cedula'>>((d, h) => supabase.from('pacientes').select('id, nombre, cedula').is('borrado_en', null).order('id').range(d, h))
+      if (errorRepetidos || !existentes) { setCreando(false); return avisarError() }
+      const encontrados = buscarRepetidos({ nombre, cedula }, existentes)
+      if (encontrados.length > 0) { setRepetidos(encontrados); setCreando(false); return }
+    }
+    const { data, error } = await supabase.from('pacientes').insert({ clinica_id: clinicaId, nombre, cedula: cedula.trim() || null }).select('id').single()
+    setCreando(false)
+    if (error) return avisarError()
+    window.location.hash = `#/pacientes/${data.id}`
+  }
+
+  const vivos = nuevo !== null ? buscarRepetidos({ nombre: nuevo, cedula }, existentes) : []
+  const visibles = Array.isArray(pacientes) ? pacientes.filter((p) => coincide(p, busqueda)) : []
+  return (
+    <>
+      <div className="mb-8 flex items-end justify-between gap-4">
+        <h1 className="text-3xl font-semibold leading-tight">Pacientes</h1>
+        <button className={botonSecundario} onClick={abrirFormulario}>Nuevo paciente</button>
+      </div>
+
+      {nuevo !== null && (
+        <form onSubmit={crear} className={`${tarjeta} mb-6 flex flex-col gap-3 p-4 sm:p-5`}>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <label className="flex flex-1 flex-col gap-1.5">
+              <span className="text-sm text-secundario">Nombre completo del paciente</span>
+              <input autoFocus className={campo} value={nuevo} onChange={(e) => { setNuevo(e.target.value); setRepetidos([]) }} />
+            </label>
+            <label className="flex flex-col gap-1.5 sm:w-56">
+              <span className="text-sm text-secundario">Cédula (opcional)</span>
+              <input className={campo} value={cedula} onChange={(e) => { setCedula(e.target.value); setRepetidos([]) }} />
+            </label>
+          </div>
+          {repetidos.length === 0 && vivos.length > 0 && (
+            <div role="status" className="flex flex-col gap-2 rounded-[10px] bg-aviso-fondo px-4 py-3 text-aviso">
+              <p className="font-medium">Ya existe un paciente con ese nombre o cédula:</p>
+              <ul className="flex flex-col gap-1">
+                {repetidosVisibles(vivos).ver.map((r) => (
+                  <li key={r.id}><a href={`#/pacientes/${r.id}`} className="underline">{r.nombre}{r.cedula?.trim() && ` (cédula ${r.cedula.trim()})`}</a></li>
+                ))}
+                {repetidosVisibles(vivos).mas > 0 && <li>y {repetidosVisibles(vivos).mas} más</li>}
+              </ul>
+              <p className="text-sm">Si es otra persona, siga y cree el paciente.</p>
+            </div>
+          )}
+          {repetidos.length > 0 && (
+            <div role="alert" className="flex flex-col gap-3 rounded-[10px] bg-aviso-fondo px-4 py-3 text-aviso">
+              <p className="font-medium">Ya existe un paciente con ese nombre o cédula:</p>
+              <ul className="flex flex-col gap-1">
+                {repetidosVisibles(repetidos).ver.map((r) => (
+                  <li key={r.id}><a href={`#/pacientes/${r.id}`} className="underline">{r.nombre}{r.cedula?.trim() && ` (cédula ${r.cedula.trim()})`}</a></li>
+                ))}
+                {repetidosVisibles(repetidos).mas > 0 && <li>y {repetidosVisibles(repetidos).mas} más</li>}
+              </ul>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <button type="button" className={botonSecundario} disabled={creando} onClick={(e) => crear(e, true)}>{creando ? 'Creando…' : 'Crear de todos modos'}</button>
+                <button type="button" className={botonSecundario} onClick={() => setRepetidos([])}>Corregir datos</button>
+              </div>
+            </div>
+          )}
+          {repetidos.length === 0 && <button className={`${botonPrincipal} self-start`} disabled={creando || !nuevo.trim()}>{creando ? 'Creando…' : 'Crear paciente'}</button>}
+        </form>
+      )}
+
+      <input type="search" aria-label="Buscar paciente" placeholder="Buscar por nombre o cédula" value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
+        className="mb-6 h-14 w-full rounded-full border border-campo bg-superficie px-5 text-[1.05rem] outline-none focus:border-accion focus:shadow-[0_0_0_3px_rgba(0,87,217,0.22)]" />
+
+      {pacientes === 'error' ? (
+        <p role="alert" className="rounded-[10px] bg-alerta-fondo px-3 py-2 text-alerta">No pudimos cargar los pacientes. Revise su internet e intente de nuevo.</p>
+      ) : !pacientes ? null : pacientes.length === 0 ? (
+        <p className="text-secundario">Todavía no hay pacientes. Cree el primero con "Nuevo paciente".</p>
+      ) : visibles.length === 0 ? (
+        <p className="text-secundario">No encontramos pacientes con "{busqueda.trim()}".</p>
+      ) : (
+        <ul className={`${tarjeta} divide-y divide-linea`}>
+          {visibles.map((p) => {
+            const edad = edadEnAnios(p.nacimiento)
+            const contacto = destinatario(p)
+            return (
+              <li key={p.id}>
+                <a href={`#/pacientes/${p.id}`} className="flex flex-col gap-1 p-4 hover:bg-black/[0.02] sm:grid sm:grid-cols-[1.4fr_1.4fr_auto] sm:items-center sm:gap-4 sm:px-6">
+                  <span>
+                    <span className="font-medium">{p.nombre}</span>
+                    {(edad !== null || p.encargado_nombre?.trim()) && (
+                      <span className="block text-sm text-secundario">
+                        {[edad !== null && `${edad} años`, p.encargado_nombre?.trim() && `encargado: ${p.encargado_nombre.trim()}`].filter(Boolean).join(' · ')}
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-secundario">{contacto.telefono ?? contacto.correo ?? 'Sin contacto'}</span>
+                  <span>{!p.consentimiento_firmado_en && <Chip tono="aviso">Falta consentimiento</Chip>}</span>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </>
+  )
+}

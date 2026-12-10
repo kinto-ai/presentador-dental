@@ -1,0 +1,24 @@
+// Publicación en Cloudflare Workers con archivos estáticos .
+// Acá NO va nada secreto. La dirección y la clave publicable de Supabase son variables de compilación
+// (VITE_...) y se leen de .env al correr `npm run build`.
+// Publicar: npm run build && npx wrangler@4 deploy   (necesita su sesión de Cloudflare)
+{
+  "name": "presentador-planes",
+  "compatibility_date": "2026-07-01",
+  "main": "./worker/index.ts",
+  "workers_dev": true,
+  // Para usar un dominio propio: "routes": [{ "pattern": "su-dominio.com", "custom_domain": true }],
+  // Un deploy no borra las variables puestas en el panel (CORREOS_URL): sin esto el cron se apagaría en silencio en la siguiente publicación.
+  "keep_vars": true,
+  // Una vez al día, 14:00 UTC (8:00 de la mañana en UTC-6): llama a correos-clinica (ver worker/index.ts).
+  // Además hay que poner CORREOS_URL (variable) y CORREOS_SECRETO (secreto) en este Worker; sin valores acá.
+  "triggers": { "crons": ["0 14 * * *"] },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Una ruta de la app (/pacientes/123) devuelve index.html con 200; un archivo que no existe lo resuelve worker/index.ts con 404 (ASSETS devuelve HTML).
+    // Sin esto Cloudflare sirve las navegaciones sin pasar por el Worker y la redirección de workers.dev nunca correría.
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  }
+}

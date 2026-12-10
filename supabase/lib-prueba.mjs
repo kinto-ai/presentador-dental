@@ -6,7 +6,7 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 const APP = fileURLToPath(new URL('..', import.meta.url))
-const CONTENEDOR = 'supabase_db_presentador_planes'
+const CONTENEDOR = 'supabase_db_presentador_dental'
 
 // Datos de la semilla local (supabase/seed.sql)
 export const CLINICA_A = 'a0000000-0000-4000-8000-000000000001'

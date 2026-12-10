@@ -57,14 +57,14 @@ const ESTILO = `
 .doc-editor ul { list-style: disc; padding-left: 1.4rem; }
 .doc-editor ol { list-style: decimal; padding-left: 1.6rem; }
 .doc-editor li > p { margin: 0; }
-.doc-editor blockquote { border-left: 3px solid #0F766E; background: #F4F6F8; padding: 0.35rem 0.8rem; }
+.doc-editor blockquote { border-left: 3px solid #0D34B7; background: #F4F6F8; padding: 0.35rem 0.8rem; }
 .doc-editor hr { border: 0; border-top: 1px solid #D5DADF; margin: 0.8rem 0; }
 .doc-editor table { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .doc-editor td, .doc-editor th { padding: 0.25rem 0.5rem; vertical-align: top; outline: 1px dashed #D5DADF; position: relative; }
 .doc-editor th { font-weight: 700; text-align: left; }
 .doc-editor .selectedCell { background: rgba(13, 52, 183, 0.12); }
 .doc-editor img { max-width: 100%; height: auto; border-radius: 4px; }
-.doc-editor img.ProseMirror-selectednode { outline: 3px solid #0F766E; }
+.doc-editor img.ProseMirror-selectednode { outline: 3px solid #0D34B7; }
 .doc-editor .nota-interna { border: 1.5px dashed #8A9199; border-radius: 10px; padding: 0.5rem 0.75rem; background: #F7F8F9; color: #3C434A; }
 .doc-editor .nota-interna::before { content: 'Nota interna (no se imprime)'; display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5F6670; margin-bottom: 0.25rem; }
 .doc-editor .aviso-doc { background: #FFF6E0; color: #7A4B00; border-radius: 8px; padding: 0.5rem 0.7rem; font-size: 0.88rem; }

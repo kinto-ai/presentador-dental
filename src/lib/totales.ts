@@ -36,7 +36,7 @@ export function montoDescuento(base: number, d: Descuento): number {
 
 /**
  * Lo que vale la línea con su propio descuento. En una línea en cuotas es el precio de CONTADO: la prima y las mensualidades no cambian
- * (decisión del equipo, pregunta 9 de ENTREGA), por eso `totalItem` sigue siendo lo que suman en cuotas.
+ * (decisión del equipo), por eso `totalItem` sigue siendo lo que suman en cuotas.
  */
 export function netoItem(i: Item): number {
   const total = totalItem(i)
@@ -66,7 +66,7 @@ export function calcularPlan(etapas: Etapa[], items: Item[], descuentoPlan: Desc
 }
 
 /**
- * El total si el paciente elige pagar EN CUOTAS las líneas de cuotas. Una sola regla (pregunta 9 de ENTREGA): todo descuento (de línea, de etapa o de plan)
+ * El total si el paciente elige pagar EN CUOTAS las líneas de cuotas. Una sola regla: todo descuento (de línea, de etapa o de plan)
  * baja solo el pago de contado; la prima y las mensualidades nunca cambian. Por eso aquí cada línea de cuotas vale prima más mensualidades, sin ningún
  * descuento, y los descuentos de etapa y de plan se aplican únicamente al resto del plan (un monto que el resto no alcanza a absorber se pierde, no baja las cuotas).
  * Siempre es mayor o igual al total de contado. Con opcionales sigue siendo un rango.

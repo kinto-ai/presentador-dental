@@ -203,7 +203,7 @@ export function EtapaTarjeta({ etapa, numero: n, items, subtotal, bruto, primera
   const conteo = textoConteo(items.length)
   return (
     <section aria-label={`Etapa ${n}`} data-etapa={etapa.id}
-      className={`${tarjeta} @container relative overflow-hidden ${mover?.arrastrando ? 'z-10 shadow-[0_12px_32px_rgba(0,0,0,0.22)] ring-2 ring-accion' : ''} ${mover?.marca === 'antes' ? 'shadow-[0_-6px_0_0_#0F766E]' : mover?.marca === 'despues' ? 'shadow-[0_6px_0_0_#0F766E]' : ''}`}>
+      className={`${tarjeta} @container relative overflow-hidden ${mover?.arrastrando ? 'z-10 shadow-[0_12px_32px_rgba(0,0,0,0.22)] ring-2 ring-accion' : ''} ${mover?.marca === 'antes' ? 'shadow-[0_-6px_0_0_#0D34B7]' : mover?.marca === 'despues' ? 'shadow-[0_6px_0_0_#0D34B7]' : ''}`}>
       {/* Ancho: asa | nombre | descripción | flechas | abrir, en un renglón. Angosto: nombre y flechas arriba, la descripción debajo y el botón de abrir al pie (posiciones explícitas). */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1 px-2 py-1.5 @2xl:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] @2xl:px-3"
         onDragOver={(e) => {
